@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вгадай число</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #f4f6f9;
+      color: #1f2937;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .game-card {
+      background: #ffffff;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 1.6rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      margin: 1.25rem 0;
+    }
+
+    input[type="number"] {
+      flex: 1;
+      padding: 0.65rem 0.8rem;
+      font-size: 1rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+
+    button {
+      padding: 0.65rem 1.1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background-color: #2563eb;
+      color: #ffffff;
+      transition: background-color 0.2s;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: #1d4ed8;
+    }
+
+    button:disabled {
+      background-color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .hint {
+      min-height: 1.5rem;
+      font-weight: 600;
+      margin: 1rem 0;
+      font-size: 1.05rem;
+    }
+
+    .attempts {
+      color: #4b5563;
+      margin-bottom: 1rem;
+    }
+
+    .restart-btn {
+      background-color: #10b981;
+      width: 100%;
+    }
+
+    .restart-btn:hover {
+      background-color: #059669;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-card">
+    <h1>Вгадай число</h1>
+    <p>Я загадав число від <strong>1</strong> до <strong>100</strong>. Спробуйте вгадати!</p>
+
+    <div class="controls">
+      <input
+        type="number"
+        id="guessInput"
+        min="1"
+        max="100"
+        placeholder="Ваше число..."
+        aria-label="Введіть число від 1 до 100"
+      />
+      <button id="checkBtn" type="button">Перевірити</button>
+    </div>
+
+    <p id="hint" class="hint"></p>
+    <p id="attempts" class="attempts">Кількість спроб: <span id="attemptsCount">0</span></p>
+
+    <button id="restartBtn" class="restart-btn" type="button" style="display: none;">
+      Зіграти ще раз
+    </button>
+  </div>
+
+  <script>
+    const guessInput = document.getElementById('guessInput');
+    const checkBtn = document.getElementById('checkBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const hintEl = document.getElementById('hint');
+    const attemptsCountEl = document.getElementById('attemptsCount');
+
+    let secretNumber;
+    let attempts;
+
+    function initGame() {
+      secretNumber = Math.floor(Math.random() * 100) + 1;
+      attempts = 0;
+      attemptsCountEl.textContent = attempts;
+      hintEl.textContent = '';
+      hintEl.style.color = '#1f2937';
+      guessInput.value = '';
+      guessInput.disabled = false;
+      checkBtn.disabled = false;
+      restartBtn.style.display = 'none';
+      guessInput.focus();
+    }
+
+    function handleGuess() {
+      const userGuess = Number(guessInput.value);
+
+      if (!guessInput.value || Number.isNaN(userGuess) || userGuess < 1 || userGuess > 100) {
+        hintEl.textContent = 'Будь ласка, введіть ціле число від 1 до 100.';
+        hintEl.style.color = '#dc2626';
+        return;
+      }
+
+      attempts += 1;
+      attemptsCountEl.textContent = attempts;
+
+      if (userGuess === secretNumber) {
+        hintEl.textContent = `Вітаю! Ви вгадали число ${secretNumber}!`;
+        hintEl.style.color = '#059669';
+        guessInput.disabled = true;
+        checkBtn.disabled = true;
+        restartBtn.style.display = 'block';
+      } else if (userGuess > secretNumber) {
+        hintEl.textContent = 'Занадто велике';
+        hintEl.style.color = '#d97706';
+      } else {
+        hintEl.textContent = 'Занадто мале';
+        hintEl.style.color = '#2563eb';
+      }
+
+      guessInput.value = '';
+      guessInput.focus();
+    }
+
+    checkBtn.addEventListener('click', handleGuess);
+
+    guessInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !checkBtn.disabled) {
+        handleGuess();
+      }
+    });
+
+    restartBtn.addEventListener('click', initGame);
+
+    initGame();
+  </script>
+</body>
+</html>
